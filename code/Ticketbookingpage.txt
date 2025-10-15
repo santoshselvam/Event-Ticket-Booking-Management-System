@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<style>
+    body {
+            background-color: #E6E6FA;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .ticket-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .ticket {
+            background: white;
+            width: 500px;
+            display: flex;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            border: 2px solid #4B0082;
+        }
+
+        .ticket-left {
+            flex: 3;
+            padding: 20px;
+            background: rgba(75, 0, 130, 0.1);
+        }
+
+        .ticket-right {
+            flex: 1;
+            background: #4B0082;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            border-left: 2px dashed white;
+        }
+
+        h2 {
+            color: #4B0082;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #4B0082;
+            border-radius: 5px;
+        }
+
+        .book-btn {
+            background-color: #4B0082;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .book-btn:hover {
+            background-color: #6A0DAD;
+        }
+
+</style>
+<body style="background-color: #E6E6FA; text-align: center; font-family: Arial, sans-serif;">
+
+    <h2>🎟️ Event Ticket Booking</h2>
+    
+    <div class="ticket-container">
+        <div class="ticket">
+            <div class="ticket-left">
+                <form id="ticketForm">
+                    <label style="font-weight: bolder;">Name:</label>
+                    <input style="font-weight: bolder;" type="text" id="name" required><br>
+
+                    <label>Event Name:</label>
+                    <input  style="font-weight: bolder;" type="text" id="event" required><br>
+
+                    <label>Seat Number:</label>
+                    <input  style="font-weight: bolder;" type="text" id="seat" required><br>
+
+                    <label>Email:</label>
+                    <input style="font-weight: bolder;" type="email" id="email" required><br>
+
+                    <label>Date:  </label> 
+                    <input style="font-weight: bolder;" type="date" id="date" required><br>
+
+                    <label>Location:</label>
+                    <input style="font-weight: bolder;" type="text" id="location" required><br>
+
+                    <label>Price:</label>
+                    <input style="font-weight: bolder;" type="number" id="price" required><br>
+
+                    <button type="button" class="book-btn" onclick="generateTicket()">Generate Ticket</button>
+                </form>
+            </div>
+            <div class="ticket-right">
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+       if(eventName => "Valorant Championship"){
+        localStorage.setItem("eventDate", "2025-03-15");  // Add date
+        localStorage.setItem("eventLocation", "Chennai");  // Add location
+       }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Retrieve event details from localStorage
+            let eventName = localStorage.getItem("selectedEvent");
+            let ticketPrice = localStorage.getItem("ticketPrice");
+            let selectedSeats = JSON.parse(localStorage.getItem("selectedSeats"));
+            let eventDate = localStorage.getItem("eventDate");  // Get date
+    let eventLocation = localStorage.getItem("eventLocation");  // Get location
+
+            if (eventName && ticketPrice && selectedSeats) {
+                document.getElementById("event").value = eventName;
+                document.getElementById("seat").value = selectedSeats.join(", "); // Show selected seats
+                document.getElementById("price").value = ticketPrice * selectedSeats.length; // Calculate total price
+                document.getElementById("date").value = eventDate;  // Auto-fill date
+                document.getElementById("location").value = eventLocation;  // Auto-fill location
+            }
+        });
+
+        async function generateTicket() {
+            const { jsPDF } = window.jspdf;
+            let doc = new jsPDF();
+
+            let name = document.getElementById("name").value;
+            let event = document.getElementById("event").value;
+            let seat = document.getElementById("seat").value;
+            let date = document.getElementById("date").value;
+            let location = document.getElementById("location").value;
+            let price = document.getElementById("price").value;
+
+            // Set Background Color
+            doc.setFillColor(230, 230, 250);
+            doc.rect(0, 0, 210, 297, "F");
+
+            // Add text
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(75, 0, 130);
+            doc.text("EVENTS TICKET", 80, 40);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(0, 0, 0);
+
+            doc.text(`Name: ${name}`, 20, 60);
+            doc.text(`Event: ${event}`, 20, 70);
+            doc.text(`Seat(s): ${seat}`, 20, 80);
+            doc.text(`Date: ${date}`, 20, 90);
+            doc.text(`Location: ${location}`, 20, 100);
+            doc.text(`Total Price: $${price}`, 20, 110);
+
+           
+
+            // Save the ticket as a PDF
+            doc.save("Event_Ticket.pdf");
+        }
+    </script>
+
+</body>
+</html>

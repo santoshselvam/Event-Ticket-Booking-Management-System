@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Ticket Booking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            background-color: #E6E6FA;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .ticket-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .ticket {
+            background: white;
+            width: 500px;
+            display: flex;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            border: 2px solid #4B0082;
+        }
+
+        .ticket-left {
+            flex: 3;
+            padding: 20px;
+            background: rgba(75, 0, 130, 0.1);
+        }
+
+        .ticket-right {
+            flex: 1;
+            background: #4B0082;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            border-left: 2px dashed white;
+        }
+
+        h2 {
+            color: #4B0082;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #4B0082;
+            border-radius: 5px;
+        }
+
+        .book-btn {
+            background-color: #4B0082;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .book-btn:hover {
+            background-color: #6A0DAD;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h2>🎟️ Event Ticket Booking</h2>
+    
+    <div class="ticket-container">
+        <div class="ticket">
+            <div class="ticket-left">
+                <form id="ticketForm">
+                    <label>Name:</label>
+                    <input type="text" id="name" required><br>
+
+                    <label>Event Name:</label>
+                    <input type="text" id="event" required><br>
+
+                    <label>Seat Number:</label>
+                    <input type="text" id="seat" required><br>
+
+                    <label>Email:</label>
+                    <input type="email" id="email" required><br>
+
+                    <label>Date:</label>
+                    <input type="date" id="date" required><br>
+
+                    <label>Location:</label>
+                    <input type="text" id="location" required><br>
+
+                    <label>Price:</label>
+                    <input type="number" id="price" required><br>
+
+                    <button type="button" class="book-btn" onclick="generateTicket()">Generate Ticket</button>
+                </form>
+            </div>
+            <div class="ticket-right">
+                🎫 Ticket<br>
+                <span id="ticket-seat">Seat No.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generateTicket() {
+            const { jsPDF } = window.jspdf;
+            let doc = new jsPDF();
+
+            let name = document.getElementById("name").value;
+            let event = document.getElementById("event").value;
+            let seat = document.getElementById("seat").value;
+            let date = document.getElementById("date").value;
+            let location = document.getElementById("location").value;
+            let price = document.getElementById("price").value;
+            let email = document.getElementById("email").value;
+
+            if (!name || !event || !seat || !date || !location || !price || !email) {
+                alert("Please fill in all details before generating the ticket.");
+                return;
+            }
+
+            // Draw Ticket Background
+            doc.setFillColor(230, 230, 250);
+            doc.rect(0, 0, 210, 297, "F");
+
+            // Ticket Header
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(75, 0, 130);
+            doc.setFontSize(22);
+            doc.text("🎟 EVENT TICKET 🎟", 50, 30);
+
+            // Line Separator
+            doc.setDrawColor(75, 0, 130);
+            doc.setLineWidth(1);
+            doc.line(20, 35, 190, 35);
+
+            // Ticket Details
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "bold");
+            doc.text("Name:", 20, 50);
+            doc.setFont("helvetica", "normal");
+            doc.text(name, 60, 50);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Event:", 20, 60);
+            doc.setFont("helvetica", "normal");
+            doc.text(event, 60, 60);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Seat No:", 20, 70);
+            doc.setFont("helvetica", "normal");
+            doc.text(seat, 60, 70);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Date:", 20, 80);
+            doc.setFont("helvetica", "normal");
+            doc.text(date, 60, 80);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Location:", 20, 90);
+            doc.setFont("helvetica", "normal");
+            doc.text(location, 60, 90);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Price:", 20, 100);
+            doc.setFont("helvetica", "normal");
+            doc.text(`$${price}`, 60, 100);
+
+            // Seat No on Ticket Stub
+            document.getElementById("ticket-seat").textContent = `Seat: ${seat}`;
+
+            // Line Separator at Bottom
+            doc.setDrawColor(75, 0, 130);
+            doc.line(20, 110, 190, 110);
+
+            // Save Ticket as PDF
+            doc.save(`${event}_Ticket.pdf`);
+        }
+    </script>
+
+</body>
+</html>
